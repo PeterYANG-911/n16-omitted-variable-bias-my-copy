@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="zh-Hans">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>My simulation</title>
+<title>遗漏变量偏差</title>
 <!--
   META-SCIENCE SIMULATION (PolyU hackathon, December 2026). One file = the whole website.
 
@@ -78,7 +78,7 @@
 window.addEventListener("error", function (e) {
   if (window.__shownStartError) return; window.__shownStartError = true;
   var show = function () { var d = document.createElement("div"); d.className = "error"; d.style.margin = "16px 32px";
-    d.textContent = "The page could not start because of an error in the SIM block:\n" + e.message + (e.lineno ? "  (line " + e.lineno + " of index.html)" : "") + "\n\nCopy this message into OpenCode and ask it to fix the problem. Change only the SIM block.";
+    d.textContent = "SIM 代码块出错，页面无法启动：\n" + e.message + (e.lineno ? "（index.html 第 " + e.lineno + " 行）" : "") + "\n\n请将此消息复制到 OpenCode 并请它修复问题。只修改 SIM 代码块。";
     document.body.prepend(d); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", show); else show();
 });
@@ -91,38 +91,38 @@ window.addEventListener("error", function (e) {
   <p id="question"></p>
 </header>
 <main>
-  <section class="panel"><h2>Settings</h2><button id="reset" class="reset">↺ Reset to start values</button><div class="presets" id="presets"></div><div class="preset-note" id="presetNote"></div><div id="inputs"></div></section>
+  <section class="panel"><h2>设置</h2><button id="reset" class="reset">↺ 恢复初始设置</button><div class="presets" id="presets"></div><div class="preset-note" id="presetNote"></div><div id="inputs"></div></section>
   <section>
     <div class="cards" id="cards"></div>
-    <div class="panel"><h2 id="chartTitle">Chart</h2><div id="chart"></div><div class="legend" id="legend"></div></div>
+    <div class="panel"><h2 id="chartTitle">图表</h2><div id="chart"></div><div class="legend" id="legend"></div></div>
     <div class="takeaway" id="takeaway"></div>
-    <details open><summary>How this simulation works</summary><div id="method"></div></details>
+    <details open><summary>模拟原理</summary><div id="method"></div></details>
   </section>
 </main>
 <footer id="footer"></footer>
 
 <script>
 // ===== EDIT BELOW ===========================================================================
-// Omitted-variable bias: Y = b*X + g*Z + noise, and X is correlated with Z. Regressing Y on X alone gives b + g*rho.
+// 遗漏变量偏差: Y = b*X + g*Z + noise, and X is correlated with Z. Regressing Y on X alone gives b + g*rho.
 // All variables are standardized (X and Z have variance 1). The page shows the formula next to a simulated sample
 // (fixed seed), so you can see sampling noise on top of the bias.
 const SIM = {
   meta: {
-    title: "Omitted-variable bias",
-    question: "How wrong is a 'causal' coefficient when one confounder is left out of the model?",
-    platform: "Meta-science simulation",
-    author: "PolyU hackathon starter"
+    title: "遗漏变量偏差",
+    question: "如果模型遗漏了一个混杂变量，估计出的因果效应会偏离真实值多少？",
+    platform: "元科学模拟",
+    author: "香港理工大学黑客松示例项目"
   },
   inputs: [
-    { id: "b", label: "True effect of X on Y", min: 0, max: 0.5, step: 0.05, value: 0.2, unit: "", help: "The real causal effect (standardized)." },
-    { id: "g", label: "Confounder's effect on Y", min: -0.6, max: 0.6, step: 0.05, value: 0.3, unit: "", help: "How strongly the omitted variable Z drives Y." },
-    { id: "rho", label: "Confounder's correlation with X", min: 0, max: 0.8, step: 0.05, value: 0.4, unit: "", help: "How strongly Z goes together with X. At 0 there is no bias." },
-    { id: "n", label: "Sample size", min: 50, max: 2000, step: 50, value: 300, unit: "", help: "Size of the simulated sample (fixed random seed)." }
+    { id: "b", label: "X 对 Y 的真实效应", min: 0, max: 0.5, step: 0.05, value: 0.2, unit: "", help: "标准化后的真实因果效应。" },
+    { id: "g", label: "混杂变量 Z 对 Y 的效应", min: -0.6, max: 0.6, step: 0.05, value: 0.3, unit: "", help: "被遗漏的变量 Z 对 Y 的影响有多大。" },
+    { id: "rho", label: "混杂变量 Z 与 X 的相关系数", min: 0, max: 0.8, step: 0.05, value: 0.4, unit: "", help: "Z 与 X 的相关程度。相关系数为 0 时，遗漏 Z 不会产生偏差。" },
+    { id: "n", label: "样本量", min: 50, max: 2000, step: 50, value: 300, unit: "", help: "模拟样本的人数。模拟使用固定的随机种子。" }
   ],
   presets: [
-    { name: "No confounding", values: { b: 0.2, g: 0.3, rho: 0, n: 300 }, note: "Illustrative: Z is unrelated to X, so omitting it causes no bias." },
-    { name: "Confounder as large as the effect", values: { b: 0.2, g: 0.4, rho: 0.5, n: 300 }, note: "Illustrative: the bias (0.2) equals the true effect." },
-    { name: "No true effect, strong confounder", values: { b: 0, g: 0.5, rho: 0.6, n: 500 }, note: "Illustrative: X does nothing, yet the naive regression finds an effect." }
+    { name: "无混杂", values: { b: 0.2, g: 0.3, rho: 0, n: 300 }, note: "示例：Z 与 X 无关，因此遗漏 Z 不会产生偏差。" },
+    { name: "偏差与真实效应相等", values: { b: 0.2, g: 0.4, rho: 0.5, n: 300 }, note: "示例：偏差（0.2）等于真实效应。" },
+    { name: "无真实效应，但混杂很强", values: { b: 0, g: 0.5, rho: 0.6, n: 500 }, note: "示例：X 实际上没有效应，但只用 X 做回归时仍会估计出效应。" }
   ],
   calculate(p) {
     // 1. Formula: with var(X) = 1 the naive slope is b + g * cov(X, Z) = b + g * rho.
@@ -166,19 +166,19 @@ const SIM = {
     return {
       naiveFormula, bias, simNaive: s.naive, simAdjusted: s.adjusted,
       cards: [
-        { label: "True effect", value: round(p.b, 2), note: "what we want to estimate" },
-        { label: "Estimate without Z (formula)", value: round(naiveFormula, 2), note: "b + g x rho" },
-        { label: "Bias from leaving out Z", value: round(bias, 2), note: "Formula estimate without Z minus the true effect" },
-        { label: "Estimate without Z (sample)", value: round(s.naive, 2), note: "n = " + p.n + ", fixed seed" },
-        { label: "Estimate with Z in the model", value: round(s.adjusted, 2), note: "same sample" }
+        { label: "真实效应", value: round(p.b, 2), note: "我们想估计的效应" },
+        { label: "遗漏 Z 时的估计值（公式）", value: round(naiveFormula, 2), note: "b + g × ρ" },
+        { label: "遗漏 Z 造成的偏差", value: round(bias, 2), note: "遗漏 Z 时的公式估计值减去真实效应" },
+        { label: "遗漏 Z 时的估计值（样本）", value: round(s.naive, 2), note: "n = " + p.n + "，固定随机种子" },
+        { label: "纳入 Z 时的估计值", value: round(s.adjusted, 2), note: "使用同一个样本" }
       ],
       chart: {
-        type: "line", title: "How the estimate without Z changes as X and Z become more correlated", xLabel: "Confounder's correlation with X", yLabel: "Estimated effect",
+        type: "line", title: "X 与 Z 越相关，遗漏 Z 时的估计值会怎样变化？", xLabel: "混杂变量 Z 与 X 的相关系数", yLabel: "效应估计值",
         x: rhos,
         series: [
-          { name: "Formula: b + g x rho", values: formulaLine },
-          { name: "Simulated sample (no Z)", values: simLine },
-          { name: "True effect b", values: truth }
+          { name: "公式：b + g × ρ", values: formulaLine },
+          { name: "模拟样本（遗漏 Z）", values: simLine },
+          { name: "真实效应 b", values: truth }
         ]
       }
     };
@@ -186,20 +186,20 @@ const SIM = {
   takeaway(p, r) {
     const bias = round(r.bias, 2);
     if (Math.abs(bias) < 0.005) {
-      return "With these settings the omitted variable adds no bias: the estimate without Z equals the true effect (" + round(p.b, 2) + ") in expectation; any gap in the sample is sampling noise.";
+      return "在这组设置下，遗漏 Z 时的公式估计值为 " + round(r.naiveFormula, 2) + "，真实效应为 " + round(p.b, 2) + "，偏差四舍五入后为 0。样本估计值还会受到抽样波动的影响。";
     }
-    return "Leaving Z out moves the estimate from the true " + round(p.b, 2) + " to " + round(r.naiveFormula, 2) + " (bias " + bias + "); the sample gives " + round(r.simNaive, 2) + ", and adding Z brings it back to " + round(r.simAdjusted, 2) + ".";
+    return "真实效应为 " + round(p.b, 2) + "。遗漏 Z 时，公式估计值为 " + round(r.naiveFormula, 2) + "，偏差为 " + bias + "。同一个样本中，遗漏 Z 时的估计值为 " + round(r.simNaive, 2) + "，纳入 Z 后为 " + round(r.simAdjusted, 2) + "。";
   },
   methodology: {
-    how: "Standardized variables: Z has variance 1, X = rho*Z + noise (variance 1), and Y = b*X + g*Z + noise with residual SD 1. Regressing Y on X alone gives, in expectation, b + g*cov(X,Z)/var(X) = b + g*rho. The page also simulates one sample of n people with a fixed random seed and fits both regressions by least squares, so the estimate differs from the formula by sampling error. The chart repeats this over rho.",
+    how: "在标准化模型中，Z 的方差为 1，X = ρ × Z + 噪声，X 的方差也为 1。Y = b × X + g × Z + 噪声，残差的标准差为 1。只用 X 预测 Y 时，回归系数的期望值为 b + g × Cov(X, Z) / Var(X) = b + g × ρ。页面还使用固定的随机种子生成一个 n 人样本，再用最小二乘法分别拟合两个模型。样本估计值和公式值的差异来自抽样误差。图表展示了不同 ρ 值下的结果。",
     assumptions: [
-      "One omitted confounder, linear effects, normally distributed variables.",
-      "X and Z are standardized (variance 1), so the bias is exactly g times rho.",
-      "Residual noise has SD 1 and does not depend on X or Z.",
-      "With Z in the model the estimate targets b only if Z is measured without error; here it is."
+      "模型只遗漏一个混杂变量，各效应为线性，变量服从正态分布。",
+      "X 和 Z 都已标准化（方差为 1），因此偏差正好等于 g × ρ。",
+      "残差噪声的标准差为 1，且独立于 X 和 Z。",
+      "在本模拟中，Z 的测量没有误差，因此将 Z 纳入模型后，可以估计真实效应 b。"
     ],
     references: [
-      "Antonakis, J., Bendahan, S., Jacquart, P., & Lalive, R. (2010). On making causal claims: A review and recommendations. The Leadership Quarterly, 21(6), 1086-1120. https://doi.org/10.1016/j.leaqua.2010.10.010"
+      "Antonakis, J., Bendahan, S., Jacquart, P., & Lalive, R. (2010). 如何提出因果主张：综述与建议。 The Leadership Quarterly, 21(6), 1086-1120. https://doi.org/10.1016/j.leaqua.2010.10.010"
     ]
   }
 };
@@ -241,7 +241,7 @@ function drawChart(chart) {
   if (chart.yMin !== undefined) lo = chart.yMin; if (chart.yMax !== undefined) hi = chart.yMax;
   const ticks = niceTicks(lo, hi); lo = Math.min(lo, ticks[0]); hi = Math.max(hi, ticks[ticks.length - 1]);
   const y = v => T + ih - (v - lo) / (hi - lo || 1) * ih;
-  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(chart.title || "chart")}">`;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(chart.title || "图表")}">`;
   ticks.forEach(t => { s += `<line x1="${L}" x2="${W - R}" y1="${y(t)}" y2="${y(t)}" stroke="#e7e5e4"/><text x="${L - 8}" y="${y(t) + 4}" text-anchor="end">${fmt(t)}</text>`; });
   const n = chart.x.length;
   const labelEvery = Math.max(1, Math.ceil(n / 12));
@@ -270,7 +270,7 @@ function drawChart(chart) {
   s += `<text x="${L + iw / 2}" y="${H - 8}" text-anchor="middle">${esc(chart.xLabel || "")}</text>`;
   s += `<text transform="translate(14 ${T + ih / 2}) rotate(-90)" text-anchor="middle">${esc(chart.yLabel || "")}</text></svg>`;
   $("chart").innerHTML = s;
-  $("chartTitle").textContent = chart.title || "Chart";
+  $("chartTitle").textContent = chart.title || "图表";
   $("legend").innerHTML = chart.series.length > 1 || chart.type === "bar" ? chart.series.map((ser, j) => `<span style="--c:${COLORS[j % 6]}">${esc(ser.name)}</span>`).join("") : "";
 }
 
@@ -282,7 +282,7 @@ function render() {
     $("takeaway").textContent = SIM.takeaway ? SIM.takeaway({ ...state }, r) : "";
   } catch (e) {
     $("chart").innerHTML = ""; $("legend").innerHTML = ""; $("takeaway").textContent = "";
-    $("cards").innerHTML = `<div class="error">Something in calculate() or takeaway() went wrong:\n${esc(e.message)}\n\nCopy this message into OpenCode and ask it to fix the problem.</div>`;
+    $("cards").innerHTML = `<div class="error">运行 calculate() 或 takeaway() 时出错：\n${esc(e.message)}\n\n请将此消息复制到 OpenCode 并请它修复问题。</div>`;
   }
   document.querySelectorAll(".input").forEach(el => { const u = el.dataset.unit || ""; el.querySelector(".val").textContent = state[el.dataset.id] + (u && u !== "%" ? " " + u : u); });
   try { history.replaceState(null, "", "#" + new URLSearchParams(state).toString()); } catch (e) { /* some browsers limit how often this may be called */ }
@@ -291,8 +291,8 @@ function render() {
 function setup() {
   const m = SIM.meta; document.title = m.title;
   $("title").textContent = m.title; $("question").textContent = m.question;
-  $("platform").textContent = m.platform || "Meta-science simulation";
-  $("footer").textContent = "Built by " + (m.author || "a student") + " at the PolyU meta-science hackathon (December 2026). A teaching simulation: read the methods box and check the references.";
+  $("platform").textContent = m.platform || "元科学模拟";
+  $("footer").textContent = (m.author || "学生作品") + " · 香港理工大学元科学黑客松（2026 年 12 月）。这是一个教学模拟，可展开模拟原理并查阅参考文献。";
   const fromUrl = new URLSearchParams(location.hash.slice(1));
   SIM.inputs.forEach(inp => { const u = Number(fromUrl.get(inp.id)); const onGrid = Math.abs((u - inp.min) / inp.step - Math.round((u - inp.min) / inp.step)) < 1e-6; state[inp.id] = fromUrl.has(inp.id) && Number.isFinite(u) && u >= inp.min && u <= inp.max && onGrid ? u : inp.value; });
   $("inputs").innerHTML = SIM.inputs.map(inp => `<div class="input" data-id="${esc(inp.id)}" data-unit="${esc(inp.unit || "")}"><label>${esc(inp.label)} <span class="val"></span></label><input type="range" min="${inp.min}" max="${inp.max}" step="${inp.step}" value="${state[inp.id]}" aria-label="${esc(inp.label)}">${inp.help ? `<div class="help">${esc(inp.help)}</div>` : ""}</div>`).join("");
@@ -309,7 +309,7 @@ function setup() {
     document.querySelectorAll(".presets button").forEach(x => x.classList.remove("on")); $("presetNote").textContent = ""; render();
   });
   const md = SIM.methodology || {};
-  $("method").innerHTML = `<p>${esc(md.how || "")}</p>` + (md.assumptions?.length ? `<p><b>Assumptions</b></p><ul>${md.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "") + (md.references?.length ? `<p><b>References</b></p><ul>${md.references.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "");
+  $("method").innerHTML = `<p>${esc(md.how || "")}</p>` + (md.assumptions?.length ? `<p><b>模型假设</b></p><ul>${md.assumptions.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "") + (md.references?.length ? `<p><b>参考文献</b></p><ul>${md.references.map(a => `<li>${esc(a)}</li>`).join("")}</ul>` : "");
   render();
 }
 if (typeof document !== "undefined" && document.getElementById("title")) setup();
