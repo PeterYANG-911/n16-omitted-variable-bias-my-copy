@@ -32,3 +32,11 @@ Cards show the true effect, the estimate without the confounder from the formula
 - One confounder, linear effects, normal variables, no measurement error.
 - The "sample" numbers come from one fixed seed, so they show one possible sample, not an average.
 - Controlling for Z works here only because Z is measured perfectly.
+
+## My extension
+
+I used OpenAI Codex (GPT-6) to extend n16, the omitted-variable bias simulation. The simulation uses a linear regression model with one confounding variable, Z.
+
+I asked Codex to add a card showing the formula estimate without Z minus the true effect, clarify the chart title, and translate the page into Simplified Chinese. I then asked for an EN / CN selector that keeps the current slider settings, with the References section in English in both modes.
+
+We checked all four slider rows in the Number check table against the simulation code. Each matched. A separate 400,000-person Python run gave 0.3188, close to the formula value of 0.32. The original result of 0.3227 remains unverified. On the live page, we confirmed the clearer chart title and the default bias of 0.12. We also verified in code that the bias is 0 with no confounding and that switching languages preserves the slider settings and numeric results.
